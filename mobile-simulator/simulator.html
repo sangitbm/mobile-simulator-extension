@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mobile Simulator</title>
+  <link rel="stylesheet" href="simulator.css" />
+</head>
+<body>
+<div id="app">
+
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="logo" data-ico="phone"></span>
+      <div>
+        <div class="brand-title">Mobile Simulator</div>
+        <div class="brand-sub"><span id="count"></span> screens · real touch &amp; device emulation</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="devices" class="on">Devices</button>
+      <button data-tab="emulate">Emulate</button>
+      <button data-tab="console">Console <span id="logBadge" class="badge" hidden>0</span></button>
+    </div>
+
+    <!-- Devices -->
+    <section id="panel-devices" class="panel on">
+      <div class="search">
+        <span data-ico="search"></span>
+        <input id="search" type="text" placeholder="Search name or size (e.g. iPad, 393)…" spellcheck="false" />
+      </div>
+      <div id="chips"></div>
+      <div id="list"></div>
+    </section>
+
+    <!-- Emulate -->
+    <section id="panel-emulate" class="panel">
+      <div class="form">
+        <div class="field">
+          <label>Touch</label>
+          <div class="seg" data-pref="touch">
+            <button data-v="auto">Auto</button><button data-v="on">On</button><button data-v="off">Off</button>
+          </div>
+          <p class="hint">Mouse → touch events, drag-to-scroll with momentum, <code>hover: none</code> / <code>pointer: coarse</code>.</p>
+        </div>
+        <div class="field">
+          <label>Color scheme</label>
+          <div class="seg" data-pref="dark">
+            <button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button>
+          </div>
+          <p class="hint">Emulates <code>prefers-color-scheme</code> (same-origin CSS &amp; <code>matchMedia</code>).</p>
+        </div>
+        <div class="field row"><label>Reduced motion</label><label class="sw"><input type="checkbox" data-pref="reduceMotion" /><span></span></label></div>
+        <div class="field">
+          <label>Pixel ratio</label>
+          <select data-pref="dpr">
+            <option value="auto">Device default</option>
+            <option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            <option value="2.625">2.625×</option><option value="3">3×</option><option value="4">4×</option>
+          </select>
+          <p class="hint"><code>devicePixelRatio</code>, <code>resolution</code> and <code>-webkit-min-device-pixel-ratio</code> queries.</p>
+        </div>
+        <div class="field">
+          <label>Language</label>
+          <select data-pref="lang" id="langSel"></select>
+          <p class="hint">Sets <code>navigator.language</code> and the <code>Accept-Language</code> header (Django i18n).</p>
+        </div>
+        <div class="field">
+          <label>Location</label>
+          <select data-pref="geo" id="geoSel"></select>
+        </div>
+        <div class="field">
+          <label>Browser UI</label>
+          <select data-pref="browser">
+            <option value="auto">Auto (Safari / Chrome)</option>
+            <option value="safari">iOS Safari</option>
+            <option value="chrome">Android Chrome</option>
+            <option value="off">None (full screen)</option>
+          </select>
+          <p class="hint">Status bar and address bars shrink the real viewport, like a phone.</p>
+        </div>
+        <div class="field row"><label>Honor &lt;meta viewport&gt;</label><label class="sw"><input type="checkbox" data-pref="honorViewport" /><span></span></label></div>
+        <div class="field row"><label>Send device User-Agent</label><label class="sw"><input type="checkbox" data-pref="uaOn" /><span></span></label></div>
+        <div class="field row"><label>Safe-area guides</label><label class="sw"><input type="checkbox" data-pref="guides" /><span></span></label></div>
+        <div class="field row"><label>Sync scroll (compare)</label><label class="sw"><input type="checkbox" data-pref="syncScroll" /><span></span></label></div>
+        <div class="field row"><label>Sync navigation (compare)</label><label class="sw"><input type="checkbox" data-pref="syncNav" /><span></span></label></div>
+      </div>
+    </section>
+
+    <!-- Console -->
+    <section id="panel-console" class="panel">
+      <div class="conbar"><span id="conCount">No messages</span><button id="conClear" class="mini">Clear</button></div>
+      <div id="conList"></div>
+    </section>
+  </aside>
+
+  <main>
+    <header id="toolbar">
+      <button class="icon-btn" id="toggleSidebar" title="Toggle sidebar  ( [ )"><span data-ico="menu"></span></button>
+      <button class="icon-btn" id="back" title="Back"><span data-ico="back"></span></button>
+      <button class="icon-btn" id="forward" title="Forward"><span data-ico="forward"></span></button>
+      <button class="icon-btn" id="reload" title="Reload"><span data-ico="reload"></span></button>
+
+      <div class="urlbox">
+        <span data-ico="globe"></span>
+        <input id="url" type="text" spellcheck="false" placeholder="http://localhost:8000/" />
+        <button id="go" class="go">Go</button>
+      </div>
+
+      <span class="spacer"></span>
+
+      <div class="size">
+        <input id="w" type="number" min="100" max="6000" title="Width" />
+        <span>×</span>
+        <input id="h" type="number" min="100" max="6000" title="Height" />
+      </div>
+      <button class="icon-btn" id="rotate" title="Rotate  ( R )"><span data-ico="rotate"></span></button>
+
+      <select id="zoom" data-pref="zoom" title="Zoom">
+        <option value="fit">Fit</option>
+        <option value="2">200%</option><option value="1.5">150%</option><option value="1.25">125%</option>
+        <option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option>
+        <option value="0.33">33%</option><option value="0.25">25%</option>
+      </select>
+
+      <div class="toggles">
+        <button class="tgl" id="tFrame" title="Show device frame">Frame</button>
+        <button class="tgl" id="tDetails" title="Notch, camera, home bar">Details</button>
+        <button class="tgl" id="tCompare" title="Compare devices side by side  ( C )">Compare</button>
+      </div>
+
+      <button class="icon-btn" id="shot" title="Screenshot  ( S )"><span data-ico="camera"></span></button>
+      <button class="icon-btn" id="theme" title="Light / dark interface"><span data-ico="moon"></span></button>
+      <button class="icon-btn" id="newtab" title="Open URL in a normal tab"><span data-ico="external"></span></button>
+    </header>
+
+    <div id="stage">
+      <div id="progress"></div>
+      <div id="row"></div>
+    </div>
+
+    <footer id="status">
+      <span id="sName"></span>
+      <span class="dot">•</span>
+      <span id="sInfo"></span>
+      <span class="spacer"></span>
+      <span id="sEmu" class="emu"></span>
+      <span id="sUA" class="ua"></span>
+    </footer>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="devices.js"></script>
+<script src="simulator.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Mobile Simulator",
+  "version": "3.0.0",
+  "description": "Test any page (including localhost) on 100+ phones, tablets, laptops, TVs and watches with real touch, UA, DPR, dark-mode, geolocation and language emulation, plus multi-device compare with synced scrolling.",
+  "permissions": ["activeTab", "storage", "declarativeNetRequest", "contextMenus", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["inject.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "action": {
+    "default_title": "Open in Mobile Simulator",
+    "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}
